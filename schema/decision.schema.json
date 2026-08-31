@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aonxi.example/schema/decision.schema.json",
+  "title": "DecisionObject",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "schema_version",
+    "created_at",
+    "status",
+    "question",
+    "winning_answer",
+    "runner_up_answer",
+    "confidence",
+    "risks",
+    "citations",
+    "provenance",
+    "audit_ref"
+  ],
+  "properties": {
+    "decision_id": { "type": "string", "format": "uuid" },
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["decided", "refused", "no_decision"] },
+    "question": { "type": "string" },
+    "winning_answer": { "type": ["string", "null"] },
+    "runner_up_answer": { "type": ["string", "null"] },
+    "confidence": {
+      "type": "object",
+      "required": ["score", "method", "signals"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "method": { "type": "string" },
+        "signals": {
+          "type": "object",
+          "required": [
+            "inter_judge_agreement",
+            "score_margin",
+            "agent_agreement",
+            "verification_pass_rate"
+          ],
+          "properties": {
+            "inter_judge_agreement": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "score_margin": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "agent_agreement": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "verification_pass_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "severity", "description"],
+        "properties": {
+          "type": { "type": "string", "enum": ["factual", "safety", "ambiguity", "data_gap"] },
+          "severity": { "type": "string", "enum": ["low", "med", "high"] },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "source", "status"],
+        "properties": {
+          "claim": { "type": "string" },
+          "source": { "type": "string" },
+          "status": { "type": "string", "enum": ["verified", "unverified", "failed"] },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["generators", "judges", "config_hash", "cost_usd", "total_latency_ms"],
+      "properties": {
+        "generators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "model_id": { "type": "string" },
+              "family": { "type": "string" },
+              "latency_ms": { "type": "number" },
+              "tokens": { "type": "number" },
+              "status": { "type": "string", "enum": ["ok", "abstained", "malformed", "error"] }
+            }
+          }
+        },
+        "judges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "model_id": { "type": "string" },
+              "family": { "type": "string" },
+              "rubric_scores": { "type": "object" },
+              "status": { "type": "string", "enum": ["ok", "malformed", "error", "discarded_smuggled_answer"] }
+            }
+          }
+        },
+        "config_hash": { "type": "string" },
+        "cost_usd": { "type": "number" },
+        "total_latency_ms": { "type": "number" }
+      }
+    },
+    "audit_ref": { "type": "string" }
+  }
+}
